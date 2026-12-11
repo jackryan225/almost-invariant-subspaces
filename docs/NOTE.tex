@@ -22,20 +22,27 @@
 \noindent This note accompanies the Lean~4 formalization at
 \url{https://github.com/jackryan225/almost-invariant-subspaces}, referencing \texttt{main} commit \texttt{70a80bc}
 (\texttt{AlmostInvariant/}, \texttt{KPFull/}, \texttt{KPLower/}, \texttt{KPLattice/}) and commit \texttt{9571f956} on
-branch \texttt{char2-lower-bound-dec2026} (which adds \texttt{KPLower/Char2LowerBound.lean}, closing characteristic~$2$).
+branch \texttt{char2-lower-bound-dec2026} (which adds \texttt{KPLower/Char2LowerBound.lean}, closing characteristic~$2$),
+followed on the same branch by commit \texttt{0ee225c4} (\texttt{KPLower/PolishchukProps.lean}) and by the commit that adds
+\texttt{KPFull/SIUpperBounds.lean}, \texttt{KPLattice/Statements.lean}, \texttt{Challenge/StatementLattice.lean} and the new
+\texttt{Check/} files.
 A reference \texttt{File.lean:$n$} gives the first line of the Lean declaration, or the line of a particular formula or
 proof step when that is what is meant; the proof and statement files cited by line are in the folders \texttt{KPFull/},
 \texttt{AlmostInvariant/}, \texttt{KPLower/}, \texttt{KPLattice/}, and \texttt{Challenge/}. The files in
 \texttt{Challenge/} contain the statements with Mathlib definitions only and \texttt{sorry} in place of the proofs;
-\texttt{Check/SameStatement.lean}, \texttt{Check/SameStatementFull.lean}, and \texttt{Check/SameStatementB1.lean} verify
+\texttt{Check/SameStatement.lean}, \texttt{Check/SameStatementFull.lean}, \texttt{Check/SameStatementB1.lean}, and
+\texttt{Check/SameStatementLattice.lean} verify
 that each of these declarations has the same type as its proved counterpart, up to renaming universe parameters, and
 \texttt{Check/Axioms*.lean} verify that only the three standard axioms (\texttt{propext}, \texttt{Classical.choice},
 \texttt{Quot.sound}) are used. Throughout, \cite{KP} is Kazhdan and Polishchuk, arXiv:2107.08085v1. Section~1 describes
 the main lemma and the order of the formalized proof, with the Lean declaration for each step; the remarks marked
 \emph{on paper} there are not Lean statements. Section~2 is about the constant $K_r$, Section~3 documents the formalized
 quadratic one-sided lower bounds in \texttt{KPLower/} (including the characteristic-$2$ closure in
-\texttt{KPLower/Char2LowerBound.lean}), Section~4 gives the example for formula~(3) of~\cite{KP}, and Section~5 records
-the abstract finite-rank modular-lattice formalization in \texttt{KPLattice/}.
+\texttt{KPLower/Char2LowerBound.lean}), Section~4 gives the example for formula~(3) of~\cite{KP}, Section~5 records
+the abstract finite-rank modular-lattice formalization in \texttt{KPLattice/} and its Mathlib-only statements,
+Section~6 records Propositions~3.3 and~6.1 of the joint paper (\texttt{KPLower/PolishchukProps.lean}), Section~7 the upper
+bounds for invariant finite sums of finite intersections (Corollary~5.5 and Theorem~6.3 of the joint paper,
+\texttt{KPFull/SIUpperBounds.lean}), and Section~8 the verification records of 11 December 2026.
 
 \section*{0. Notation and the statement}
 
@@ -279,8 +286,8 @@ transpositions $(1\,2)$ and $(0\,2)$ produce $v-\sigma v=(-v_1,0)$ and $(0,-v_0)
 $0$ or $V$ (\lean{wreath_invariant_eq_bot_or_top}, \texttt{:339}). Since $d(V,A_\ell)=2(q+1)=r+2>r$, every admissible
 invariant $W$ equals $0$, with $d(A_\ell,0)=2q^2=r^2/2$.
 
-Lean declarations in \texttt{KPLower/Char2LowerBound.lean} (built by \texttt{lake build}, standard axioms only; no
-\texttt{Challenge/} twin yet):
+Lean declarations in \texttt{KPLower/Char2LowerBound.lean} (built by \texttt{lake build}; standard axioms only, checked
+in CI by \texttt{Check/AxiomsLowerNew.lean}; replayed by \texttt{leanchecker}; no \texttt{Challenge/} twin):
 \begin{itemize}
 \item \lean{KPB1.kp_one_sided_lower_bound_char2} (\texttt{:400}) and \lean{KPB1.kp_one_sided_bound_ge_sq_char2}
 (\texttt{:442}): for $(2:k)=0$ and every prime power $q$, $r=2q$ forces $d(A,W)=2q^2$ and hence $2q^2\le f(2q)$.
@@ -352,8 +359,78 @@ $|G|\,\delta(a,w)\le 2\sum_g d(a,ga)$ for finite $G$).
 with bound $rK_r$), \lean{KPLattice.family_finite_form_cubic} (\texttt{:364}, S2 with bound $r^2(r+1)$), and
 \lean{KPLattice.family_canonical} (\texttt{:404}, S4).
 \end{itemize}
-These files are built by CI and print only the three standard axioms; they do not yet have a Mathlib-only target in
-\texttt{Challenge/} or a \texttt{lean4lean} replay log.
+These files are built by CI and use only the three standard axioms.
+
+\emph{Mathlib-only statements.} Since \lean{IsRankFn} and \lean{Kr} are our definitions, \texttt{Challenge/StatementLattice.lean}
+(namespace \lean{KPLatticeStatement}, Mathlib only, no proofs) restates eight theorems with the four fields of
+\lean{IsRankFn} as separate hypotheses and with $K_r=\sum_{j=1}^r\lceil (r+1)/j\rceil$ written out:
+\lean{isModularLattice}, \lean{family_one_sided}, \lean{single_orbit_one_sided}, \lean{single_orbit_total},
+\lean{finite_group_total}, \lean{family_finite_form}, \lean{family_finite_form_cubic}, \lean{family_canonical}. Their
+proved twins \lean{KPLattice.Plain.*} are in \texttt{KPLattice/Statements.lean}. \texttt{Check/SameStatementLattice.lean}
+checks that each statement and its twin are the same term, and \texttt{Check/AxiomsLattice.lean} prints the axioms of
+the $17$ theorems (nine with \lean{IsRankFn}, eight twins); both run in CI, and the four \texttt{KPLattice} modules are
+replayed by \texttt{leanchecker} (Section~8).
+
+\section*{6. Propositions 3.3 and 6.1 of the joint paper (\texttt{KPLower/PolishchukProps.lean})}
+
+Namespace \lean{KPLower.PolishchukProps}; line numbers in \texttt{PolishchukProps.lean}.
+\begin{itemize}
+\item \emph{Proposition~3.3 (sharpness of $2r-1$)}, $r=2^{d-2}$, $d\ge2$, $\Omega=\mathbb F_2^d\setminus\{0\}$.
+\lean{prop_3_3_a} (\texttt{:681}, any division ring with $2\ne0$) and \lean{prop_3_3_a_complex} (\texttt{:788}): for the
+signed action of $(\Omega\to\mathbb Z^\times)\rtimes\mathrm{GL}_d(\mathbb F_2)$ on $k^\Omega$ the orbit of $A_\lambda$ has
+$4r-1$ members at mutual distance $r$, and every subspace $W$ has $\max_\lambda\delta(A_\lambda,W)\ge 2r-1$.
+\lean{prop_3_3_b} (\texttt{:1121}, characteristic $0$) and \lean{prop_3_3_b_complex} (\texttt{:1285}): for the
+permutation module of $\mathrm{GL}_d(\mathbb F_2)$ the invariant subspaces are $0$, $k\cdot\mathbf 1$, the augmentation
+hyperplane and $V$, at total distances $2r-1$, $2r$, $2r+1$, $2r$ from $A_H$.
+\item \emph{Proposition~6.1 (failure of all $A_m$ for $r=2$)}, $t\ge3$. \lean{prop_6_1} (\texttt{:1721}, any field with a
+finite subgroup $H\le k^\times$ of order $>t(t-1)$) and \lean{prop_6_1_complex} (\texttt{:1956}): $d(A,gA)\le2$, every
+$A_m$ has $\max(d(A,A_m),d(A_m,A))\ge t-1$ and $\delta(A,A_m)\ge t$, while an invariant $X$ has $d(A,X)=d(X,A)=1$.
+\end{itemize}
+The axioms of the six theorems (and of the six of \texttt{Char2LowerBound.lean}) are checked in CI by
+\texttt{Check/AxiomsLowerNew.lean}: $12$ results, each with \texttt{propext}, \texttt{Classical.choice},
+\texttt{Quot.sound} only.
+
+\section*{7. Upper bounds with the form of Theorem A (\texttt{KPFull/SIUpperBounds.lean})}
+
+Namespace \lean{KPFull.SIUpperBounds}; line numbers in \texttt{SIUpperBounds.lean}. An \emph{SI subspace} is a finite sum
+of finite nonempty intersections of members.
+
+\emph{Corollary~5.5 of the joint paper.} For a nonempty family with $d(A_x,A_y)\le r$ there is an invariant SI subspace
+$D$ with $d(D,A_x)\le 2r-1$ and $d(A_x,D)\le r(1+\lfloor\log_2 2r\rfloor)$, so $\delta(D,A_x)\le 2r-1+r(1+\lfloor\log_2
+2r\rfloor)$: \lean{si_total_upper_lattice} (\texttt{:1024}; modules over any ring, lengths, any group of lattice
+automorphisms), \lean{si_total_upper_canonical} (\texttt{:1059}; fixed by every lattice automorphism permuting the
+members), \lean{si_total_upper} (\texttt{:1084}; linear actions, the notation of S2$'$); $\lfloor\log_2 n\rfloor$ is
+\lean{Nat.log 2 n} (\lean{natLog_two_eq_floor_logb}, \texttt{:1108}). The proof follows the paper: part~A at a level $t$
+just above $\tfrac12$ (\lean{exists_fixed_half}, \texttt{:679}; \lean{export_half}, \texttt{:728}) gives $w$ with
+$d(w,a)\le 2r-1$, $d(a,w)\le 2r$ and inequality~\eqref{one} with $(t-\tfrac12)2r+\tau<\tfrac12$, which halves
+$\nu=d(u,w)$ at each intersection step (\lean{descentHalf_of_first_order}, \texttt{:888}); $1+\lfloor\log_2 2r\rfloor$
+steps suffice (\lean{halvings}, \texttt{:859}; \lean{descent_half}, \texttt{:930}); \lean{partB_half} (\texttt{:973})
+assembles $D$ as in \texttt{KPFull/PartB.lean}.
+
+\emph{Theorem~6.3 of the joint paper.} If the orbit $G\cdot A$ is finite and $d(A,gA)\le r$, then for every
+$\theta\in(0,1)$ some $G$-invariant SI subspace $W$ of $G\cdot A$ has $d(W,A)\le\lfloor r/\theta\rfloor$ and
+$d(A,W)\le r\lceil\log(1+r/(1-\theta))/\log(1/\theta)\rceil$: \lean{si_single_orbit_upper_lattice} (\texttt{:458};
+lattice automorphisms, any ring) and \lean{si_single_orbit_upper} (\texttt{:506}; linear actions). The largest maximizer
+$M$ of $S\mapsto\sum_{C\in G\cdot A}\rho(S\cap C)-\theta\,|G\cdot A|\,\rho(S)$ on $[\bigcap C,\sum C]$
+(\lean{exists_largest_max}, \texttt{:164}) is invariant, $\theta\,d(M,A)\le r$, $(1-\theta)\,d(A,M)\le r$, and every
+$J\le A$ not below $M$ has a member $C$ with $d(J\cap C,M)<\theta\,d(J,M)$ (\lean{exists_fixed_descent}, \texttt{:202};
+\lean{exists_maximizer}, \texttt{:316}); \lean{geometric_descent} (\texttt{:381}) and \lean{lt_pow_steps}
+(\texttt{:441}) count the steps. \lean{si_single_orbit_upper_asymptotic} (\texttt{:640}) gives the $(1+o(1))$ form: for
+every $\varepsilon>0$ there is $r_0$ with $\delta(A,W)\le(1+\varepsilon)\,r\log r/\log\log r$ for $r\ge r_0$ (with
+$\theta=(\log r)^{-1/(1+\varepsilon/2)}$, \lean{si_bound_asymptotic}, \texttt{:559}).
+
+The axioms of the eight main theorems are checked in CI by \texttt{Check/AxiomsFullNew.lean} ($8$ results, three standard
+axioms only). The lower bound $c\,r\log r/\log\log r$ (Theorem~6.2 of the joint paper) is not formalized.
+
+\section*{8. Verification records of 11 December 2026}
+
+\texttt{logs/dec11-ci.log}: checksums of the new files, the full \texttt{lake build} of the default targets
+(\texttt{AlmostInvariant}, \texttt{KPFull}, \texttt{KPLower}, \texttt{KPLattice}) and of \texttt{Challenge}, the search for
+\texttt{sorry}, \texttt{admit}, \texttt{native\_decide} and \texttt{axiom} in the proof files (none), every
+\texttt{Check/Axioms*.lean} file and \texttt{Check/Contains.lean} (only the three standard axioms), and every
+\texttt{Check/SameStatement*.lean} file. \texttt{logs/dec11-kernel.log}: \texttt{lake env leanchecker} on the nine
+\texttt{KPLower} modules, the four \texttt{KPLattice} modules, \texttt{KPFull.SIUpperBounds}, and
+\texttt{Challenge.StatementLattice}, each with exit code~$0$.
 
 \begin{thebibliography}{KP}
 \bibitem[KP]{KP} D.~Kazhdan and A.~Polishchuk, \emph{Almost invariant subspaces and operators}, arXiv:2107.08085

@@ -1,0 +1,19 @@
+=== start 2026-12-11T16:39:43Z on <host> in <home>/math-work/published-proofs/almost-invariant-subspaces
+--- Lean (version 4.34.1, arm64-apple-darwin24.6.0, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+--- lake env leanchecker KPLower KPLower.Coord KPLower.Plane KPLower.Group KPLower.Invariant KPLower.LowerBound KPLower.Corollaries KPLower.Char2LowerBound KPLower.PolishchukProps
+       45.39 real        23.88 user        57.77 sys
+         43135942656  maximum resident set size
+leanchecker exit code: 0
+--- lake env leanchecker KPLattice KPLattice.FiniteRank KPLattice.PartBLattice KPLattice.Statements
+       21.48 real        10.33 user        26.03 sys
+         24354193408  maximum resident set size
+leanchecker exit code: 0
+--- lake env leanchecker KPFull.SIUpperBounds
+       29.50 real         2.00 user        10.88 sys
+          5115428864  maximum resident set size
+leanchecker exit code: 0
+--- lake env leanchecker Challenge.StatementLattice
+       16.71 real         1.68 user         6.94 sys
+          5097750528  maximum resident set size
+leanchecker exit code: 0
+=== end 2026-12-11T16:41:37Z

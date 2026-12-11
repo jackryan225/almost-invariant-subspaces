@@ -1,0 +1,128 @@
+=== start 2026-12-11T16:38:48Z on <host> in <home>/math-work/published-proofs/almost-invariant-subspaces
+--- lean: Lean (version 4.34.1, arm64-apple-darwin24.6.0, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+--- git HEAD 0ee225c4b3467e159d51c52978cec892e3b7a50a (branch char2-lower-bound-dec2026), working tree has the changes below
+ M .github/workflows/check.yml
+ M KPFull.lean
+ M KPLattice.lean
+ M lakefile.toml
+?? Challenge/StatementLattice.lean
+?? Check/AxiomsFullNew.lean
+?? Check/AxiomsLattice.lean
+?? Check/AxiomsLowerNew.lean
+?? Check/SameStatementLattice.lean
+?? KPFull/SIUpperBounds.lean
+?? KPLattice/Statements.lean
+--- sha256 of the new and changed files
+1b5e2ab7b7e5e9ea4263d89418e9cc00b761a013a525d9c7cb890326b840924c  KPFull.lean
+70efd750fadc16ebf64931daed5216cae313a8f55df084fea7c7c066c6c6c6e6  KPFull/SIUpperBounds.lean
+bcd6b17cf7f1e5d56297a93b4649e480e1c1ab724c88d4e0646843dab5cac95a  KPLattice.lean
+1e42bb0fd08f88e40340cd2e230b60b8faa7354c171ffb64714cccf9a2bba3d8  KPLattice/Statements.lean
+90b1d109d4b098dddc21ad906df4e06d6b9a28cc0f7f8378aeb283be81bac3cd  Challenge/StatementLattice.lean
+b454fc11f7c4b7ef4b534473b9d33b511dcd5d1ef8d4c3d9262a7a4d8efea266  Check/AxiomsLattice.lean
+12d8493f1e4efa06ea24934dd05d5ae0986137fb81d62bb33a46c1e5bf2643da  Check/AxiomsLowerNew.lean
+3b3da474337a9b5e67514d02d084e22e0885aa9e8b1dc18189a5e8a79d7280c8  Check/AxiomsFullNew.lean
+c4523f6d9946ebd612f6821286156f75ed126ebd24637b6435d1965d227aa4e7  Check/SameStatementLattice.lean
+e16ba68aa74acd20bd5b0d9f8b7f3bd11b3ba84883db71b09eb10855b51621f1  KPLower/Char2LowerBound.lean
+0f5bde55d3ec633f9cb2263a7a450eca25f540fe62e83ab1448f5bef986f706d  KPLower/PolishchukProps.lean
+54294833f8daceb5b95870b4b51dedf68fc2a18931311af57d36b9048a264db1  lakefile.toml
+107a57ba935dc3388be6f2071454a8007c5657e30518fc0f9c909f5a64903661  .github/workflows/check.yml
+--- lake build (all default targets: AlmostInvariant, KPFull, KPLower, KPLattice)
+Build completed successfully (8953 jobs).
+lake build: exit 0
+--- lake build Challenge
+Build completed successfully (8928 jobs).
+lake build Challenge: exit 0
+--- grep sorry|admit|native_decide|axiom in the proof files
+none
+--- Check/Axioms.lean
+'AlmostInvariant.almost_invariant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AlmostInvariant.almost_invariant_module' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AlmostInvariant.exists_invariant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AlmostInvariant.question_negative' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AlmostInvariant.question_negative_complex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AlmostInvariant.OneSided.lattice_form' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AlmostInvariant.OneSided.almost_invariant_subspace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AlmostInvariant.OneSided.almost_invariant_subspace_one_sided' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'AlmostInvariant.AllGroups.exists_fixed_total' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AlmostInvariant.AllGroups.exists_fixed_one_sided' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AlmostInvariant.AllGroups.almost_invariant_subspace_all' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit 0; results with exactly [propext, Classical.choice, Quot.sound]: 10; sorryAx|ofReduceBool|trustCompiler: 0
+--- Check/AxiomsFull.lean
+'KPFamilies.kp_family_one_sided' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KPFullFinal.kp_family_finite_form' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KPFullFinal.kp_family_finite_form_sharp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KPFamilies.kp_single_orbit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KPFullFinal.kp_family_canonical' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KPFamilies.kp_family_one_sided_module' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KPFamilies.kp_family_lattice' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KPFullFinal.kp_family_finite_form_lattice' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KPFull.PartB.partB' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit 0; results with exactly [propext, Classical.choice, Quot.sound]: 9; sorryAx|ofReduceBool|trustCompiler: 0
+--- Check/AxiomsB1.lean
+'KPB1.kp_one_sided_lower_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KPB1.kp_one_sided_bound_ge_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KPB1.kp_one_sided_not_linear' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KPB1.kp_one_sided_not_linear_complex' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit 0; results with exactly [propext, Classical.choice, Quot.sound]: 4; sorryAx|ofReduceBool|trustCompiler: 0
+--- Check/AxiomsFullNew.lean
+'KPFull.SIUpperBounds.si_total_upper_lattice' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KPFull.SIUpperBounds.si_total_upper_canonical' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KPFull.SIUpperBounds.si_total_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KPFull.SIUpperBounds.natLog_two_eq_floor_logb' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KPFull.SIUpperBounds.si_single_orbit_upper_lattice' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KPFull.SIUpperBounds.si_single_orbit_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KPFull.SIUpperBounds.si_bound_asymptotic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KPFull.SIUpperBounds.si_single_orbit_upper_asymptotic' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit 0; results with exactly [propext, Classical.choice, Quot.sound]: 8; sorryAx|ofReduceBool|trustCompiler: 0
+--- Check/AxiomsLowerNew.lean
+'KPB1.kp_one_sided_lower_bound_char2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KPB1.kp_one_sided_bound_ge_sq_char2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KPB1.kp_one_sided_lower_bound_any' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KPB1.kp_one_sided_bound_quadratic_any' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KPB1.kp_one_sided_not_linear_any' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KPB1.kp_one_sided_not_linear_zmod_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KPLower.PolishchukProps.prop_3_3_a' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KPLower.PolishchukProps.prop_3_3_a_complex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KPLower.PolishchukProps.prop_3_3_b' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KPLower.PolishchukProps.prop_3_3_b_complex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KPLower.PolishchukProps.prop_6_1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KPLower.PolishchukProps.prop_6_1_complex' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit 0; results with exactly [propext, Classical.choice, Quot.sound]: 12; sorryAx|ofReduceBool|trustCompiler: 0
+--- Check/AxiomsLattice.lean
+'KPLattice.IsRankFn.isModularLattice' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KPLattice.IsRankFn.map_orderIso' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KPLattice.family_one_sided' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KPLattice.single_orbit_one_sided' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KPLattice.single_orbit_total' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KPLattice.finite_group_total' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KPLattice.family_finite_form' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KPLattice.family_finite_form_cubic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KPLattice.family_canonical' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KPLattice.Plain.isModularLattice' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KPLattice.Plain.family_one_sided' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KPLattice.Plain.single_orbit_one_sided' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KPLattice.Plain.single_orbit_total' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KPLattice.Plain.finite_group_total' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KPLattice.Plain.family_finite_form' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KPLattice.Plain.family_finite_form_cubic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KPLattice.Plain.family_canonical' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit 0; results with exactly [propext, Classical.choice, Quot.sound]: 17; sorryAx|ofReduceBool|trustCompiler: 0
+--- Check/Contains.lean
+'KPContains.one_sided_of_single_orbit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'KPContains.almost_invariant_one_sided' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit 0; results with exactly [propext, Classical.choice, Quot.sound]: 2; sorryAx|ofReduceBool|trustCompiler: 0
+--- Check/SameStatement.lean
+the five statements are equal as terms
+exit 0
+--- Check/SameStatementFull.lean
+the five statements of the full form are equal as terms; no proved theorem uses sorryAx
+exit 0
+--- Check/SameStatementB1.lean
+the four statements of remark B1 are equal as terms; no proved theorem uses sorryAx
+exit 0
+--- Check/SameStatementLattice.lean
+the eight lattice statements are equal as terms; no proved theorem uses sorryAx
+exit 0
+=== end 2026-12-11T16:39:43Z

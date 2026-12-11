@@ -28,3 +28,29 @@ Lean, a separate program.
 `b1-kernel.log` is the record of the kernel replays for B1: `leanchecker` on the eleven modules of B1 and its statement file
 (0 failures), then `lean4export` and `lean4lean` for the four theorems of B1 (27809 declarations checked; the only axioms in
 the export are the same three). The machine name and the home folder are replaced by `<host>` and `<home>`.
+
+## 11 December 2026: `KPFull.SIUpperBounds`, `KPLattice` statements, new axiom checks
+
+`dec11-ci.log` is the record of the full check on branch `char2-lower-bound-dec2026` (HEAD `0ee225c4` plus the working-tree
+changes listed in the log, which are the commit that follows it): checksums of the new and changed Lean files, `lake build`
+of all default targets (`AlmostInvariant`, `KPFull`, `KPLower`, `KPLattice`; 8953 jobs, exit 0), `lake build Challenge`
+(exit 0), the search for `sorry`, `admit`, `native_decide` and `axiom` in the proof files (none), every `Check/Axioms*.lean`
+file and `Check/Contains.lean`, and every `Check/SameStatement*.lean` file.
+
+| File | Results | Each with `propext`, `Classical.choice`, `Quot.sound` only |
+|---|---|---|
+| `Check/Axioms.lean` | 11 | yes (one output line is wrapped) |
+| `Check/AxiomsFull.lean` | 9 | yes |
+| `Check/AxiomsB1.lean` | 4 | yes |
+| `Check/AxiomsFullNew.lean` (Corollary 5.5, Theorem 6.3) | 8 | yes |
+| `Check/AxiomsLowerNew.lean` (characteristic 2, Propositions 3.3, 6.1) | 12 | yes |
+| `Check/AxiomsLattice.lean` (`KPLattice`) | 17 | yes |
+| `Check/Contains.lean` | 2 | yes |
+
+`Check/SameStatement.lean`, `Check/SameStatementFull.lean`, `Check/SameStatementB1.lean` and
+`Check/SameStatementLattice.lean` all exit 0.
+
+`dec11-kernel.log` is the record of the `leanchecker` kernel replays: the nine `KPLower` modules (including
+`KPLower.Char2LowerBound` and `KPLower.PolishchukProps`), the four `KPLattice` modules (including `KPLattice.Statements`),
+`KPFull.SIUpperBounds`, and `Challenge.StatementLattice`; each run has exit code 0. No `lean4lean` replay was run for these
+modules. The machine name and the home folder are replaced by `<host>` and `<home>`.

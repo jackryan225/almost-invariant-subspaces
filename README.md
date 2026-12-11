@@ -125,8 +125,50 @@ division ring with `2 = 0` (including `F_2`) by replacing scalar coordinates `K`
   any division ring `K` (in particular over `F_2 = ZMod 2`), already for finite groups and finite-dimensional spaces.
 
 `KPLower/Char2LowerBound.lean` is imported by `KPLower.lean`, built by `lake build`, and depends only on the three
-standard axioms (`propext`, `Classical.choice`, `Quot.sound`); it does not yet have a Mathlib-only target in
-`Challenge/StatementB1.lean` or a `lean4lean` replay log.
+standard axioms (`propext`, `Classical.choice`, `Quot.sound`): `Check/AxiomsLowerNew.lean` prints them for all six
+theorems and CI fails on `sorryAx`, `ofReduceBool` or `trustCompiler`. The module is replayed by `leanchecker` in
+`logs/dec11-kernel.log`. It has no Mathlib-only twin in `Challenge/StatementB1.lean` and no `lean4lean` replay log.
+
+### Propositions 3.3 and 6.1 of the joint paper (in Lean, added 11 December 2026)
+
+`KPLower/PolishchukProps.lean` (namespace `KPLower.PolishchukProps`) formalizes two propositions of the joint paper
+with A. Polishchuk (`almost_invariant_combined.tex`):
+
+- **Proposition 3.3 (sharpness of `2r − 1`)**, `r = 2^(d−2)`, `d ≥ 2`, `Ω = F_2^d \ {0}`.
+  `prop_3_3_a` (any division ring with `2 ≠ 0`) and `prop_3_3_a_complex`: for the signed action of
+  `(Ω → ℤˣ) ⋊ GL_d(F_2)` on `K^Ω`, the orbit of `A_λ` has `4r − 1` members at mutual distance `r`, and *every*
+  subspace `W` has `max_λ δ(A_λ, W) ≥ 2r − 1`. `prop_3_3_b` (characteristic 0) and `prop_3_3_b_complex`: for the
+  permutation action of `GL_d(F_2)`, the invariant subspaces are exactly `0`, `K·1`, the augmentation hyperplane and
+  `V`, at total distances `2r − 1`, `2r`, `2r + 1`, `2r` from `A_H`. (This is remark B2, now in Lean.)
+- **Proposition 6.1 (failure of all order-statistic subspaces `A_m` for `r = 2`)**, `t ≥ 3`. `prop_6_1` (any field
+  with a finite subgroup `H ≤ Kˣ` of order `> t(t − 1)`) and `prop_6_1_complex`: for `G = H × C_t` on a
+  `2t`-dimensional `V`, `d(A, gA) ≤ 2`, every `A_m` has `max(d(A, A_m), d(A_m, A)) ≥ t − 1` and `δ(A, A_m) ≥ t`, while
+  an invariant `X` has `d(A, X) = d(X, A) = 1`.
+
+The six theorems are axiom-checked by `Check/AxiomsLowerNew.lean` (three standard axioms only) and the module is
+replayed by `leanchecker` (`logs/dec11-kernel.log`).
+
+### Upper bounds with the form of Theorem A for the total error (in Lean, added 11 December 2026)
+
+`KPFull/SIUpperBounds.lean` (namespace `KPFull.SIUpperBounds`) proves the two upper bounds of the joint paper for
+invariant *SI subspaces* (finite sums of finite intersections of members), with the constants of the paper:
+
+- **Corollary 5.5** (total distance with the Theorem A form). `si_total_upper` (linear actions, S2' notation),
+  `si_total_upper_canonical` (fixed by every lattice automorphism permuting the members: the group `H` of the paper) and
+  `si_total_upper_lattice` (modules over any ring, lengths, any group of lattice automorphisms, so semilinear actions):
+  for every nonempty family with `d(A_x, A_y) ≤ r` there is an invariant finite sum of finite nonempty intersections
+  `W` with `d(W, A_x) ≤ 2r − 1`, `d(A_x, W) ≤ r (1 + ⌊log₂ 2r⌋)`, hence
+  `δ(W, A_x) ≤ 2r − 1 + r (1 + ⌊log₂ 2r⌋)` for every `x` (`⌊log₂ n⌋` is `Nat.log 2 n`,
+  `natLog_two_eq_floor_logb`). Any group, any dimension, any division ring; `r = 0` included.
+- **Theorem 6.3** (matching upper bound for finite orbits). `si_single_orbit_upper` (linear actions) and
+  `si_single_orbit_upper_lattice` (lattice automorphisms, any ring): if the orbit `G·A` is finite and `d(A, gA) ≤ r`,
+  then for every `θ ∈ (0, 1)` some `G`-invariant SI subspace `W = ∑_{s ∈ S} ⋂_{g ∈ s} gA` has `d(W, A) ≤ ⌊r/θ⌋` and
+  `d(A, W) ≤ r ⌈log(1 + r/(1−θ)) / log(1/θ)⌉`. `si_single_orbit_upper_asymptotic`: for every `ε > 0` there is `r₀`
+  with `δ(A, W) ≤ (1 + ε) r log r / log log r` for all `r ≥ r₀` (the `(1 + o(1))` form).
+
+The eight theorems are axiom-checked by `Check/AxiomsFullNew.lean` and the module is replayed by `leanchecker`
+(`logs/dec11-kernel.log`). The lower bound `c r log r / log log r` (Theorem 6.2 of the joint paper, B4) remains a paper
+proof.
 
 ### The same theorems for modular lattices of finite rank (in Lean, added 26 November 2026)
 
@@ -145,8 +187,18 @@ every order automorphism keeps `ρ`. Write `d(x, y) = ρ x − ρ (x ⊓ y)`. No
   members, fixed by the group, with `d(W, a_x) ≤ r` and `d(a_x, W) ≤ r K_r`), `family_finite_form_cubic` (S2; the
   bound `r^2 (r + 1)`), `family_canonical` (S4; `W` fixed by every order automorphism of `L` that permutes the members).
 
-Each of these depends only on the axioms `propext`, `Classical.choice`, `Quot.sound` (the files print them at their
-ends). These two files are checked by the Lean build. They have no Mathlib-only statement file in `Challenge/` yet.
+Each of these depends only on the axioms `propext`, `Classical.choice`, `Quot.sound`.
+
+**Mathlib-only statements (added 11 December 2026).** `Challenge/StatementLattice.lean` imports Mathlib only and states
+eight theorems (namespace `KPLatticeStatement`) without proofs: `isModularLattice`, `family_one_sided`,
+`single_orbit_one_sided`, `single_orbit_total`, `finite_group_total`, `family_finite_form`, `family_finite_form_cubic`,
+`family_canonical`. There `IsRankFn ρ` is written out as four hypotheses (`ρ ⊥ = 0`, `StrictMono ρ`, `+1` on covers,
+the valuation identity) and `K_r` as `∑_{j=1}^{r} ⌈(r+1)/j⌉`. The proved twins are `KPLattice.Plain.*` in
+`KPLattice/Statements.lean`, derived from the theorems above. `Check/SameStatementLattice.lean` checks that each pair is
+the same term, and `Check/AxiomsLattice.lean` prints the axioms of the nine `IsRankFn` theorems
+(`IsRankFn.isModularLattice`, `IsRankFn.map_orderIso` and the seven above) and of the eight twins: 17 results, each with
+the three standard axioms only. CI runs both checks, and `leanchecker` replays the four `KPLattice` modules
+(`logs/dec11-kernel.log`).
 
 ### Remarks on paper (not in Lean)
 
@@ -156,7 +208,7 @@ the list of checks. "Paper proof" means a proof written by one model and read li
 
 - **B2. Total error `2r − 1` for one orbit.** For `r = 2^(k−2)` there is one orbit of `GL_k(F_2)` where every subspace has
   total error at least `2r − 1` to some member. So statement 1 of the single-orbit case is optimal. Paper proof, read by
-  two agents.
+  two agents. **Now in Lean** as Proposition 3.3 of the joint paper (`KPLower/PolishchukProps.lean`, section above).
 - **B3. Total error for families.** Some invariant `W` has `δ(A_x, W) ≤ 3r` for every `x`. The constant 3 cannot be
   replaced by 2. Paper proof of `3r`, read line by line by a second agent. Two finite examples have the ratio
   `2 + 2/17475` (paper, read line by line) and `2.021` (exact integer computation, two independent programs).
@@ -164,9 +216,10 @@ the list of checks. "Paper proof" means a proof written by one model and read li
   finite intersections of members has total error at least `c r log r / log log r` from some member, with a constant
   `c > 0`. Paper proof, two blind checks by two other models, exact checks for small cases. In the other direction, for every
   family there is an invariant finite sum of finite intersections with total error at most
-  `2r − 1 + r (1 + ⌊log₂ 2r⌋)` from every member. Paper proof, read line by line by a second agent. For one orbit of a
-  finite group the best bound is of order `r log r / log log r`: the upper bound `(1 + o(1)) r log r / log log r` is a
-  paper proof by GPT-6.2 Astra, read by a Claude agent and confirmed by a blind check of Gemini 4 Neon.
+  `2r − 1 + r (1 + ⌊log₂ 2r⌋)` from every member (**now in Lean**, Corollary 5.5, `KPFull/SIUpperBounds.lean`). For one
+  orbit of a finite group the best bound is of order `r log r / log log r`: the upper bound
+  `(1 + o(1)) r log r / log log r` (**now in Lean**, Theorem 6.3, `KPFull/SIUpperBounds.lean`, for every finite orbit of
+  any group). The lower bound `c r log r / log log r` is still a paper proof.
 - **B5. The minimizer of the proof need not have the form of Theorem A.** For three members in `k^5` and also for an orbit
   of the Klein four group in `k^7`, the minimizer is not a finite sum of finite intersections of members. This is why
   the proof of S2 passes from `W` to a smaller subspace. Paper proof and exact computation over small fields.
@@ -345,14 +398,16 @@ Wagner (1998). If you know an earlier proof, please open an issue, and we will c
   - `d(A_x, W)` with `W` of the form of Theorem A: at least `r^2` for every prime power `r` (B1, in Lean), at most
     `r K_r = O(r^2 log r)`;
   - the total error for families with any invariant `W`: at least `2.021 r` in one example, at most `3r`;
-  - the total error with `W` of the form of Theorem A: at least `c r log r / log log r` in some examples, at most
-    `2r − 1 + r (1 + ⌊log₂ 2r⌋) = O(r log r)` for families, and at most `(1 + o(1)) r log r / log log r` for one orbit of
-    a finite group (while for one orbit of a finite group with any invariant `W`, statement 1's `< 2r` bound is optimal by B2).
+  - the total error with `W` of the form of Theorem A: at least `c r log r / log log r` in some examples (paper), at
+    most `2r − 1 + r (1 + ⌊log₂ 2r⌋) = O(r log r)` for families, and at most `(1 + o(1)) r log r / log log r` for one
+    finite orbit (both upper bounds in Lean, `KPFull/SIUpperBounds.lean`; while for one orbit of a finite group with any
+    invariant `W`, statement 1's `< 2r` bound is optimal by B2, in Lean as Proposition 3.3).
 - For infinite groups, the Lean proof of the total-error bound `2r` in statement 5 of `Challenge/Statement.lean` assumes `V`
   of finite dimension (whereas S1, S2, S2', S3, S4, and statement 1 have no finite-dimension restriction).
 - Lemma 2.1 (operators) and Theorem B (Galois descent) of the paper. They are not formalized directly here (S1, S3, and S4
   apply to semilinear actions via lattice automorphisms).
-- The remarks B2 to B5. They are paper proofs / exact finite-field checks and are not checked by Lean. (B1 is in Lean.)
+- The remarks B3, B5 and the lower half of B4. They are paper proofs / exact finite-field checks and are not checked by
+  Lean. (B1, B2 = Proposition 3.3, and the two upper bounds of B4 = Corollary 5.5 and Theorem 6.3 are in Lean.)
 
 ## How to check it
 
@@ -365,12 +420,19 @@ lake build Challenge && lake env lean Check/SameStatement.lean && lake env lean 
 lake env lean Check/Contains.lean        # statement 2 of the single-orbit case, derived from S3
 lake env lean Check/AxiomsB1.lean        # remark B1: propext, Classical.choice, Quot.sound
 lake env lean Check/SameStatementB1.lean # remark B1: the statements of Challenge/StatementB1.lean are the proved ones
+lake env lean Check/AxiomsFullNew.lean   # Corollary 5.5 and Theorem 6.3 (KPFull/SIUpperBounds.lean): 8 results
+lake env lean Check/AxiomsLowerNew.lean  # characteristic 2, Propositions 3.3 and 6.1 (KPLower): 12 results
+lake env lean Check/AxiomsLattice.lean   # KPLattice: 17 results
+lake env lean Check/SameStatementLattice.lean  # the statements of Challenge/StatementLattice.lean are the proved ones
+lake env leanchecker KPFull.SIUpperBounds      # kernel replay (likewise for the KPLower and KPLattice modules)
 ```
 
 The Lean version is in `lean-toolchain` (4.34.1) and Mathlib is pinned in `lake-manifest.json`. The workflow in
 `.github/workflows/check.yml` runs these steps on each push. We also replayed the compiled proofs with `leanchecker`,
 the separate kernel checker that comes with Lean, and the proofs of the full statement and of remark B1 also with
-`lean4lean`. The records are in `logs/`.
+`lean4lean`. The records are in `logs/`. The records of 11 December 2026 (`logs/dec11-ci.log`,
+`logs/dec11-kernel.log`) cover the full `lake build`, all `Check/` files and the `leanchecker` replay of every `KPLower`
+and `KPLattice` module and of `KPFull.SIUpperBounds`; see `logs/README.md`.
 
 | File | Content |
 |---|---|
@@ -395,14 +457,22 @@ the separate kernel checker that comes with Lean, and the proofs of the full sta
 | `KPLower/LowerBound.lean` | remark B1: `KPB1.kp_one_sided_lower_bound` |
 | `KPLower/Corollaries.lean` | remark B1 (`2 ≠ 0`): every valid second bound is at least `q^2` for prime powers `q`; no linear bound |
 | `KPLower/Char2LowerBound.lean` | remark B1 in characteristic 2 (`K^2` stalks with `(P → Perm (Fin 3)) ⋊ GL_3(F_q)`) and characteristic-free refutation of a linear bound (`KPB1.kp_one_sided_not_linear_any`, `KPB1.kp_one_sided_not_linear_zmod_two`) |
+| `KPLower/PolishchukProps.lean` | Propositions 3.3 (sharpness of `2r − 1`; B2) and 6.1 (failure of all `A_m` for `r = 2`) of the joint paper |
+| `Check/AxiomsLowerNew.lean` | the axioms of `KPLower/Char2LowerBound.lean` and `KPLower/PolishchukProps.lean` (12 theorems) |
+| `KPFull/SIUpperBounds.lean` | Corollary 5.5 (`2r − 1 + r (1 + ⌊log₂ 2r⌋)` for families) and Theorem 6.3 (finite orbits, `(1 + o(1)) r log r / log log r`) of the joint paper |
+| `Check/AxiomsFullNew.lean` | the axioms of `KPFull/SIUpperBounds.lean` (8 theorems) |
 | `Challenge/StatementB1.lean` | the four `2 ≠ 0` statements of remark B1, Mathlib only, without proofs |
 | `Check/AxiomsB1.lean`, `Check/SameStatementB1.lean` | the checks of `Challenge/StatementB1.lean` |
 | `KPLattice/FiniteRank.lean` | abstract lattice with a rank function `IsRankFn ρ` (modular lattices of finite rank): `family_one_sided`, `single_orbit_one_sided`, `single_orbit_total`, `finite_group_total` |
 | `KPLattice/PartBLattice.lean` | bounded lattice with a rank function: `family_finite_form` (`r K_r`), `family_finite_form_cubic` (`r^2 (r + 1)`), `family_canonical` |
+| `KPLattice/Statements.lean` | the `KPLattice` theorems restated with Mathlib-only hypotheses (`KPLattice.Plain.*`) |
+| `Challenge/StatementLattice.lean` | the eight lattice statements, Mathlib only, without proofs |
+| `Check/AxiomsLattice.lean`, `Check/SameStatementLattice.lean` | the checks of `KPLattice` and of `Challenge/StatementLattice.lean` |
+| `logs/` | build and kernel-replay records (`logs/README.md`; latest: `dec11-ci.log`, `dec11-kernel.log`) |
 | `FIDELITY.md` | Theorem A against the Lean statements, clause by clause |
 | `REMARKS.md` | the remarks B1 to B5 and their checks (B1 is also in Lean) |
 | `PROOF.md` | the proof of the full statement in prose |
-| `docs/NOTE.pdf`, `docs/NOTE.tex` | the main lemma and the order of the proof with Lean names and lines; the constant `K_r`; remark B1 in all characteristics; formula (3); `KPLattice/` |
+| `docs/NOTE.pdf`, `docs/NOTE.tex` | the main lemma and the order of the proof with Lean names and lines; the constant `K_r`; remark B1 in all characteristics; formula (3); `KPLattice/`; Propositions 3.3, 6.1; Corollary 5.5, Theorem 6.3 |
 
 ## Licence
 

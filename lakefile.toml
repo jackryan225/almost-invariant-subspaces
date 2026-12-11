@@ -29,4 +29,4 @@ name = "KPLattice"
 # The statements alone, with `sorry` in place of the proofs. Not a default target.
 [[lean_lib]]
 name = "Challenge"
-roots = ["Challenge.Statement", "Challenge.StatementFull", "Challenge.StatementB1"]
+roots = ["Challenge.Statement", "Challenge.StatementFull", "Challenge.StatementB1", "Challenge.StatementLattice"]

@@ -18,9 +18,12 @@ jobs:
       - name: Mathlib cache
         run: lake exe cache get
       - name: Build
-        run: lake build
+        run: |
+          set -o pipefail
+          lake build 2>&1 | tee build.txt
+          if grep -q "declaration uses 'sorry'" build.txt; then exit 1; fi
       - name: No sorry in the proofs
-        run: "! grep -rn -E 'sorry|native_decide|^axiom ' AlmostInvariant AlmostInvariant.lean KPFull KPFull.lean KPLower KPLower.lean KPLattice KPLattice.lean"
+        run: "! grep -rn -E 'sorry|\\badmit\\b|native_decide|^axiom ' AlmostInvariant AlmostInvariant.lean KPFull KPFull.lean KPLower KPLower.lean KPLattice KPLattice.lean"
       - name: Axioms
         run: |
           set -o pipefail
@@ -39,12 +42,31 @@ jobs:
           lake env lean Check/AxiomsB1.lean | tee axioms-b1.txt
           if grep -q -E 'sorryAx|ofReduceBool|trustCompiler' axioms-b1.txt; then exit 1; fi
           test "$(grep -c 'depends on axioms: \[propext, Classical.choice, Quot.sound\]' axioms-b1.txt)" -eq 4
+      - name: Axioms, upper bounds for SI subspaces (KPFull.SIUpperBounds)
+        run: |
+          set -o pipefail
+          lake env lean Check/AxiomsFullNew.lean | tee axioms-full-new.txt
+          if grep -q -E 'sorryAx|ofReduceBool|trustCompiler' axioms-full-new.txt; then exit 1; fi
+          test "$(grep -c 'depends on axioms: \[propext, Classical.choice, Quot.sound\]' axioms-full-new.txt)" -eq 8
+      - name: Axioms, characteristic 2 and Propositions 3.3, 6.1 (KPLower)
+        run: |
+          set -o pipefail
+          lake env lean Check/AxiomsLowerNew.lean | tee axioms-lower-new.txt
+          if grep -q -E 'sorryAx|ofReduceBool|trustCompiler' axioms-lower-new.txt; then exit 1; fi
+          test "$(grep -c 'depends on axioms: \[propext, Classical.choice, Quot.sound\]' axioms-lower-new.txt)" -eq 12
+      - name: Axioms, lattice (KPLattice)
+        run: |
+          set -o pipefail
+          lake env lean Check/AxiomsLattice.lean | tee axioms-lattice.txt
+          if grep -q -E 'sorryAx|ofReduceBool|trustCompiler' axioms-lattice.txt; then exit 1; fi
+          test "$(grep -c 'depends on axioms: \[propext, Classical.choice, Quot.sound\]' axioms-lattice.txt)" -eq 17
       - name: Same statements
         run: |
           lake build Challenge
           lake env lean Check/SameStatement.lean
           lake env lean Check/SameStatementFull.lean
           lake env lean Check/SameStatementB1.lean
+          lake env lean Check/SameStatementLattice.lean
       - name: The new statements contain the old one-sided statement
         run: |
           set -o pipefail

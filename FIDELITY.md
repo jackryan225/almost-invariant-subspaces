@@ -98,11 +98,11 @@ Machine-checked (standard axioms `propext`, `Classical.choice`, `Quot.sound` onl
 - **Core subspace and submodule theorems:** S1, S2, S2', S3, S4, the theorems listed in `README.md` under "More Lean theorems", and the five single-orbit statements of `Challenge/Statement.lean` (checked by `Check/Axioms*.lean`, `Check/SameStatement*.lean`, and replayed in `leanchecker` / `lean4lean`; records in `logs/`).
 - **Remark B1 (`KPLower/`, section 7):** the `2 ≠ 0` quadratic lower bound (`Challenge/StatementB1.lean`, checked by `Check/AxiomsB1.lean`, `Check/SameStatementB1.lean`, `leanchecker`, and `lean4lean`), and the characteristic-2 / characteristic-free quadratic lower bound in `KPLower/Char2LowerBound.lean` (axioms checked in CI by `Check/AxiomsLowerNew.lean`; `leanchecker` replay in `logs/dec11-kernel.log`; no `Challenge/` twin or `lean4lean` log).
 - **Abstract finite-rank modular lattices (`KPLattice/`, section 8):** all theorems, with Mathlib-only statements in `Challenge/StatementLattice.lean` (checked by `Check/SameStatementLattice.lean` and `Check/AxiomsLattice.lean` in CI; `leanchecker` replay in `logs/dec11-kernel.log`; no `lean4lean` log).
-- **Propositions 3.3 and 6.1 of the joint paper (`KPLower/PolishchukProps.lean`, section 9):** axioms checked in CI by `Check/AxiomsLowerNew.lean`; `leanchecker` replay in `logs/dec11-kernel.log`.
+- **Propositions 3.4 and 7.1 of the joint paper (`KPLower/PolishchukProps.lean`, section 9):** axioms checked in CI by `Check/AxiomsLowerNew.lean`; `leanchecker` replay in `logs/dec11-kernel.log`.
 - **Corollary 5.5 and Theorem 6.3 of the joint paper (`KPFull/SIUpperBounds.lean`, section 10):** axioms checked in CI by `Check/AxiomsFullNew.lean`; `leanchecker` replay in `logs/dec11-kernel.log`.
 
 Not machine-checked: B3, B5 and the lower bound of B4 in `REMARKS.md`, and the statements about Lemma 2.1 and Theorem B above.
-(B2 is Proposition 3.3, section 9; the upper bounds of B4 are section 10.)
+(B2 is Proposition 3.4, section 9; the upper bounds of B4 are section 10.)
 
 ## 7. Remark B1 against the Lean statements
 
@@ -179,13 +179,13 @@ as `∑ j ∈ Finset.Icc 1 r, ⌈((r : ℚ) + 1) / (j : ℚ)⌉₊` (the same ex
 `Check/SameStatementLattice.lean` checks that each statement and its twin are the same term (and again by the kernel),
 and `Check/AxiomsLattice.lean` prints the axioms of the 17 theorems (the nine with `IsRankFn` and the eight twins).
 
-## 9. Propositions 3.3 and 6.1 of the joint paper (`KPLower/PolishchukProps.lean`)
+## 9. Propositions 3.4 and 7.1 of the joint paper (`KPLower/PolishchukProps.lean`)
 
 | Joint paper | Lean | Comparison |
 |---|---|---|
-| Prop. 3.3, complex representations of `GL_d(F_2)` ⋉ signs, `r = 2^(d−2)`: every subspace is at total distance `≥ 2r − 1` from some member | `prop_3_3_a` (division ring, `2 ≠ 0`), `prop_3_3_a_complex` | **More general** (any division ring with `2 ≠ 0`); every `W`, invariant or not. |
-| Prop. 3.3, permutation module: invariant subspaces and their distances | `prop_3_3_b` (characteristic 0), `prop_3_3_b_complex` | **More general** (any division ring of characteristic 0). |
-| Prop. 6.1, `r = 2`, every `A_m` has defect `≥ t − 1`, an invariant `X` at total distance 2 | `prop_6_1` (any field with `H ≤ Kˣ`, `|H| > t(t−1)`), `prop_6_1_complex` | **More general** (any such field). |
+| Prop. 3.4, complex representations of `GL_d(F_2)` ⋉ signs, `r = 2^(d−2)`: every subspace is at total distance `≥ 2r − 1` from some member | `prop_3_3_a` (division ring, `2 ≠ 0`), `prop_3_3_a_complex` | **More general** (any division ring with `2 ≠ 0`); every `W`, invariant or not. |
+| Prop. 3.4, permutation module: invariant subspaces and their distances | `prop_3_3_b` (characteristic 0), `prop_3_3_b_complex` | **More general** (any division ring of characteristic 0). |
+| Prop. 7.1, `r = 2`, every `A_m` has defect `≥ t − 1`, an invariant `X` at total distance 2 | `prop_6_1` (any field with `H ≤ Kˣ`, `|H| > t(t−1)`), `prop_6_1_complex` | **More general** (any such field). |
 
 `Check/AxiomsLowerNew.lean` prints the axioms of the six theorems (three standard axioms). There is no `Challenge/` twin.
 

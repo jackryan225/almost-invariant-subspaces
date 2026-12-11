@@ -48,7 +48,7 @@ jobs:
           lake env lean Check/AxiomsFullNew.lean | tee axioms-full-new.txt
           if grep -q -E 'sorryAx|ofReduceBool|trustCompiler' axioms-full-new.txt; then exit 1; fi
           test "$(grep -c 'depends on axioms: \[propext, Classical.choice, Quot.sound\]' axioms-full-new.txt)" -eq 8
-      - name: Axioms, characteristic 2 and Propositions 3.3, 6.1 (KPLower)
+      - name: Axioms, characteristic 2 and Propositions 3.4, 7.1 (KPLower)
         run: |
           set -o pipefail
           lake env lean Check/AxiomsLowerNew.lean | tee axioms-lower-new.txt

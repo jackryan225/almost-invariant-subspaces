@@ -40,7 +40,7 @@ the main lemma and the order of the formalized proof, with the Lean declaration 
 quadratic one-sided lower bounds in \texttt{KPLower/} (including the characteristic-$2$ closure in
 \texttt{KPLower/Char2LowerBound.lean}), Section~4 gives the example for formula~(3) of~\cite{KP}, Section~5 records
 the abstract finite-rank modular-lattice formalization in \texttt{KPLattice/} and its Mathlib-only statements,
-Section~6 records Propositions~3.3 and~6.1 of the joint paper (\texttt{KPLower/PolishchukProps.lean}), Section~7 the upper
+Section~6 records Propositions~3.4 and~7.1 of the joint paper (\texttt{KPLower/PolishchukProps.lean}), Section~7 the upper
 bounds for invariant finite sums of finite intersections (Corollary~5.5 and Theorem~6.3 of the joint paper,
 \texttt{KPFull/SIUpperBounds.lean}), and Section~8 the verification records of 11 December 2026.
 
@@ -371,18 +371,18 @@ checks that each statement and its twin are the same term, and \texttt{Check/Axi
 the $17$ theorems (nine with \lean{IsRankFn}, eight twins); both run in CI, and the four \texttt{KPLattice} modules are
 replayed by \texttt{leanchecker} (Section~8).
 
-\section*{6. Propositions 3.3 and 6.1 of the joint paper (\texttt{KPLower/PolishchukProps.lean})}
+\section*{6. Propositions 3.4 and 7.1 of the joint paper (\texttt{KPLower/PolishchukProps.lean})}
 
 Namespace \lean{KPLower.PolishchukProps}; line numbers in \texttt{PolishchukProps.lean}.
 \begin{itemize}
-\item \emph{Proposition~3.3 (sharpness of $2r-1$)}, $r=2^{d-2}$, $d\ge2$, $\Omega=\mathbb F_2^d\setminus\{0\}$.
+\item \emph{Proposition~3.4 (sharpness of $2r-1$)}, $r=2^{d-2}$, $d\ge2$, $\Omega=\mathbb F_2^d\setminus\{0\}$.
 \lean{prop_3_3_a} (\texttt{:681}, any division ring with $2\ne0$) and \lean{prop_3_3_a_complex} (\texttt{:788}): for the
 signed action of $(\Omega\to\mathbb Z^\times)\rtimes\mathrm{GL}_d(\mathbb F_2)$ on $k^\Omega$ the orbit of $A_\lambda$ has
 $4r-1$ members at mutual distance $r$, and every subspace $W$ has $\max_\lambda\delta(A_\lambda,W)\ge 2r-1$.
 \lean{prop_3_3_b} (\texttt{:1121}, characteristic $0$) and \lean{prop_3_3_b_complex} (\texttt{:1285}): for the
 permutation module of $\mathrm{GL}_d(\mathbb F_2)$ the invariant subspaces are $0$, $k\cdot\mathbf 1$, the augmentation
 hyperplane and $V$, at total distances $2r-1$, $2r$, $2r+1$, $2r$ from $A_H$.
-\item \emph{Proposition~6.1 (failure of all $A_m$ for $r=2$)}, $t\ge3$. \lean{prop_6_1} (\texttt{:1721}, any field with a
+\item \emph{Proposition~7.1 (failure of all $A_m$ for $r=2$)}, $t\ge3$. \lean{prop_6_1} (\texttt{:1721}, any field with a
 finite subgroup $H\le k^\times$ of order $>t(t-1)$) and \lean{prop_6_1_complex} (\texttt{:1956}): $d(A,gA)\le2$, every
 $A_m$ has $\max(d(A,A_m),d(A_m,A))\ge t-1$ and $\delta(A,A_m)\ge t$, while an invariant $X$ has $d(A,X)=d(X,A)=1$.
 \end{itemize}

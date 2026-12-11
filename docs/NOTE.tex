@@ -12,29 +12,36 @@
 \setlength{\emergencystretch}{3em}
 \sloppy
 
-\title[Notes on the Lean proof of Theorem A]{Theorem A with a polynomial bound: the main lemma,\\ the constant $K_r$, and formula (3)}
-\date{25 November 2026}
+\title[Notes on the Lean proof of Theorem A]{Theorem A with a polynomial bound: the main lemma,\\ the constant $K_r$, quadratic lower bounds, and formula (3)}
+\author{Jack Ryan}
+\date{11 December 2026}
 
 \begin{document}
 \maketitle
 
 \noindent This note accompanies the Lean~4 formalization at
-\url{https://github.com/jackryan225/almost-invariant-subspaces}, commit \texttt{ccbe925} (the Lean files are unchanged
-since commit \texttt{d199b31}). A reference \texttt{File.lean:$n$} gives the first line of the Lean declaration, or the
-line of a particular formula or proof step when that is what is meant; the proof and statement files cited by line are
-in the folders \texttt{KPFull/}, \texttt{AlmostInvariant/} and \texttt{Challenge/}. The files in \texttt{Challenge/}
-contain the statements with Mathlib definitions only and \texttt{sorry} in place of the proofs; the two files
-\texttt{Check/SameStatement.lean} and \texttt{Check/SameStatementFull.lean} verify that each of these declarations has
-the same type as its proved counterpart, up to renaming universe parameters. [KP] is
-arXiv:2107.08085v1. Section~1 describes the main lemma and the order of the formalized proof, with the Lean declaration
-for each step; the remarks marked \emph{on paper} there are not Lean statements. Section~2 is about the constant $K_r$,
-Section~3 gives the example for formula~(3) of [KP].
+\url{https://github.com/jackryan225/almost-invariant-subspaces}, referencing \texttt{main} commit \texttt{70a80bc}
+(\texttt{AlmostInvariant/}, \texttt{KPFull/}, \texttt{KPLower/}, \texttt{KPLattice/}) and commit \texttt{9571f956} on
+branch \texttt{char2-lower-bound-dec2026} (which adds \texttt{KPLower/Char2LowerBound.lean}, closing characteristic~$2$).
+A reference \texttt{File.lean:$n$} gives the first line of the Lean declaration, or the line of a particular formula or
+proof step when that is what is meant; the proof and statement files cited by line are in the folders \texttt{KPFull/},
+\texttt{AlmostInvariant/}, \texttt{KPLower/}, \texttt{KPLattice/}, and \texttt{Challenge/}. The files in
+\texttt{Challenge/} contain the statements with Mathlib definitions only and \texttt{sorry} in place of the proofs;
+\texttt{Check/SameStatement.lean}, \texttt{Check/SameStatementFull.lean}, and \texttt{Check/SameStatementB1.lean} verify
+that each of these declarations has the same type as its proved counterpart, up to renaming universe parameters, and
+\texttt{Check/Axioms*.lean} verify that only the three standard axioms (\texttt{propext}, \texttt{Classical.choice},
+\texttt{Quot.sound}) are used. Throughout, \cite{KP} is Kazhdan and Polishchuk, arXiv:2107.08085v1. Section~1 describes
+the main lemma and the order of the formalized proof, with the Lean declaration for each step; the remarks marked
+\emph{on paper} there are not Lean statements. Section~2 is about the constant $K_r$, Section~3 documents the formalized
+quadratic one-sided lower bounds in \texttt{KPLower/} (including the characteristic-$2$ closure in
+\texttt{KPLower/Char2LowerBound.lean}), Section~4 gives the example for formula~(3) of~\cite{KP}, and Section~5 records
+the abstract finite-rank modular-lattice formalization in \texttt{KPLattice/}.
 
 \section*{0. Notation and the statement}
 
 Let $k$ be a division ring, $V$ a $k$-vector space of any dimension, $G$ a group acting $k$-linearly on $V$, $X$ a
 $G$-set, and $x\mapsto A_x$ subspaces with $A_{gx}=gA_x$. For subspaces put $d(A,B)=\dim A/(A\cap B)$. Let $r\ge0$ be an
-integer ([KP] assumes $r\ge1$), assume $X\neq\varnothing$, and assume
+integer (\cite{KP} assumes $r\ge1$), assume $X\neq\varnothing$, and assume
 \[ (H_r)\qquad d(A_x,A_y)\le r\quad\text{for all }x,y\in X; \qquad\qquad \text{put}\quad
 K_r:=\sum_{j=1}^{r}\Bigl\lceil\frac{r+1}{j}\Bigr\rceil .\]
 
@@ -175,7 +182,7 @@ the group of all order automorphisms of the lattice of subspaces that permute th
 number of summands of $D$.
 
 \subsection*{1.8 Where the polynomial comes from (on paper)}
-In [KP, \S2.1], $A_S=\bigcap_{y\in S}A_y$, $\mathcal S_m$ is the set of nonempty $S\subseteq X$ with
+In \cite[\S2.1]{KP}, $A_S=\bigcap_{y\in S}A_y$, $\mathcal S_m$ is the set of nonempty $S\subseteq X$ with
 $d(A_S,A_x)\le m$ for every $x$, and $h(m)$ is the least size of a set in $\mathcal S_m$ ($h(m)=\infty$ if none is finite);
 $h(r)=1$. There are two cases. If $m$ is the
 largest index with $h(m)<\infty$ and $h(m-1)>(r+1)h(m)+1$, the inequalities $h(m'-1)\le(r+1)h(m')+1$ for $m'>m$ give
@@ -218,16 +225,80 @@ $r(r+1)^{r+1}$ & 4 & 54 & 768 & 12500 & 233280 & $\approx 2.9\cdot10^{12}$
 \end{tabular}
 \end{center}
 
-\noindent \emph{Lower bound, on paper, not formalized} (repository file \texttt{REMARKS.md}, B1): let $q$ be a prime power
-and $r=q$. For each line $\ell$ of the projective plane over $\mathbb F_q$, let $A_\ell\subseteq\mathbb C^{q^2+q+1}$ be the
-coordinate span of the points off $\ell$. These subspaces form one orbit of the finite group generated by
-$\mathrm{PGL}_3(\mathbb F_q)$, acting on the points, and the coordinate sign changes, and $d(A_\ell,A_m)=q$ for
-$\ell\ne m$. Every invariant $W$ with $d(W,A_\ell)\le q$ for all $\ell$ has $d(A_\ell,W)=q^2$. So in the form of Theorem~A,
-with the first bound $r$, the best second bound lies between $r^2$ (for these $r$) and $rK_r$; we do not know where.
+\section*{3. Quadratic lower bound in every characteristic (in Lean)}
 
-\section*{3. Formula (3)}
+Remark~B1 of \texttt{REMARKS.md} shows that no linear bound $a r + b$ can replace $r(r+1)$ in the one-sided form of
+Theorem~A (statement S3), already for finite groups and finite-dimensional spaces. Both the characteristic~$\ne 2$
+construction and its characteristic~$2$ counterpart are now formalized in Lean~4 in the folder \texttt{KPLower/}
+(namespace \lean{KPB1}), using only the three standard axioms.
 
-In [KP, \S3], for finite $G$ and $A\subseteq V$ with $\dim A/(A\cap gA)\le r$ for every $g\in G$, formula~(3) is
+\subsection*{3.1 Characteristic $\ne 2$ (\texttt{KPLower/}, \texttt{Challenge/StatementB1.lean})}
+Let $k$ be a division ring with $(2:k)\ne 0$ and let $q$ be a prime power. Let $P=\mathrm{PG}(2,\mathbb F_q)$ be the
+projective plane over $\mathbb F_q$ (\lean{PlanePoint}, \texttt{Plane.lean:14}; $|P|=q^2+q+1$,
+\lean{planePoint_card}, \texttt{:41}), $V=k^P$, and for each line $\ell$ of $P$, let
+$A_\ell=\{f:P\to k : f(p)=0\text{ for }p\in\ell\}$ (\lean{zeroOn}, \texttt{Coord.lean:10}). Each line has $q+1$ points
+(\lean{planeLine_card}, \texttt{Plane.lean:51}) and any two lines meet (\lean{planeLine_meets}, \texttt{:65}), so
+$|m\setminus\ell|\le q$ (\lean{planeLine_sdiff}, \texttt{:89}) and $d(A_\ell,A_m)=|m\setminus\ell|\le q$
+(\lean{rank_zeroOn_quot}, \texttt{Coord.lean:67}). The finite semidirect product
+$G=(P\to\mathbb Z^\times)\rtimes\mathrm{GL}_3(\mathbb F_q)$ (\lean{SignedGroup}, \texttt{Group.lean:25}, acting on $P$
+via $\mathrm{PGL}_3(\mathbb F_q)$ and on $V$ by signed coordinate permutations, \lean{signedRep}, \texttt{:36}) permutes
+the subspaces $A_\ell$ transitively (\lean{signedRep_map_zeroOn}, \texttt{:65}). Since $2\ne 0$ in $k$, coordinate sign
+changes isolate individual coordinates of any nonzero vector, and transitivity on $P$ forces every $G$-invariant subspace
+$W$ to be $0$ or $V$ (\lean{signed_invariant_eq_bot_or_top}, \texttt{Invariant.lean:29}). Because $d(V,A_\ell)=q+1>q$,
+every invariant $W$ with $d(W,A_\ell)\le q$ equals $0$, giving $d(A_\ell,0)=q^2$.
+
+Lean declarations (each verified term-identical to its Mathlib-only twin in \lean{Challenge/StatementB1.lean} by
+\lean{Check/SameStatementB1.lean}, checked by \lean{Check/AxiomsB1.lean}, and replayed in \texttt{leanchecker} and
+\texttt{lean4lean}):
+\begin{itemize}
+\item \lean{KPB1.kp_one_sided_lower_bound} (\texttt{LowerBound.lean:10}; target \texttt{StatementB1.lean:32}): for $2\ne 0$
+and every prime power $q$, $r=q$ forces $d(A,W)=q^2$.
+\item \lean{KPB1.kp_one_sided_bound_ge_sq} (\texttt{Corollaries.lean:18}; target \texttt{:44}): every valid second bound
+$f$ in S3 satisfies $q^2\le f(q)$.
+\item \lean{KPB1.kp_one_sided_not_linear} (\texttt{Corollaries.lean:31}; target \texttt{:56}) and
+\lean{KPB1.kp_one_sided_not_linear_complex} (\texttt{:44}; target \texttt{:65}): no linear bound $a r + b$ exists over
+any division ring with $2\ne 0$, in particular over $\mathbb C$.
+\end{itemize}
+
+\subsection*{3.2 Characteristic $2$ and characteristic-free closure (\texttt{KPLower/Char2LowerBound.lean})}
+When $(2:k)=0$, sign changes are trivial. Commit \texttt{9571f956} closes characteristic~$2$ over every division ring
+with $2=0$ (including $\mathbb F_2$) in \texttt{KPLower/Char2LowerBound.lean} by replacing scalar coordinates with
+two-dimensional stalks $k^2$: set $V=(k^2)^P$ and $A_\ell=\{f:P\to k^2 : f(p)=0\text{ for }p\in\ell\}$
+(\lean{zeroOn2}, \texttt{Char2LowerBound.lean:244}). Let $S_3=\operatorname{Perm}(\operatorname{Fin}3)\cong\mathrm{GL}_2(\mathbb F_2)$
+act $k$-linearly on $k^2$ through the three nonzero vectors $\varphi(0)=(1,0)$, $\varphi(1)=(0,1)$, $\varphi(2)=(1,1)$
+(defined at \texttt{Char2LowerBound.lean:33}; \lean{stalkMap}, \texttt{:36}). Because $2=0$,
+$\varphi(0)+\varphi(1)+\varphi(2)=0$ (\texttt{sum\_}$\varphi$, \texttt{:69}), so $\sigma\mapsto\mathrm{stalkMap}\,\sigma$
+is a group representation
+$S_3\to\mathrm{GL}_2(k)$ (\lean{stalkMap_mul}, \texttt{:94}; \lean{stalkRep}, \texttt{:104}). Form the finite wreath
+product $G=(P\to S_3)\rtimes\mathrm{GL}_3(\mathbb F_q)$ (\lean{WreathGroup}, \texttt{:199}; \lean{wreathRep},
+\texttt{:207}). Then $d(A_\ell,A_m)=2|m\setminus\ell|\le 2q=:r$ (\lean{rank_zeroOn2_quot}, \texttt{:310};
+\lean{wreathRep_map_zeroOn2}, \texttt{:321}). On any nonzero stalk vector $v=(v_0,v_1)\in k^2$, the single-coordinate
+transpositions $(1\,2)$ and $(0\,2)$ produce $v-\sigma v=(-v_1,0)$ and $(0,-v_0)$ (\lean{stalk_isolate_left},
+\texttt{:124}; \lean{stalk_isolate_right}, \texttt{:133}), generating the full stalk $k^2$ (\lean{stalk_full},
+\texttt{:143}); transitivity of $\mathrm{GL}_3(\mathbb F_q)$ on $P$ then forces every $G$-invariant subspace $W$ to be
+$0$ or $V$ (\lean{wreath_invariant_eq_bot_or_top}, \texttt{:339}). Since $d(V,A_\ell)=2(q+1)=r+2>r$, every admissible
+invariant $W$ equals $0$, with $d(A_\ell,0)=2q^2=r^2/2$.
+
+Lean declarations in \texttt{KPLower/Char2LowerBound.lean} (built by \texttt{lake build}, standard axioms only; no
+\texttt{Challenge/} twin yet):
+\begin{itemize}
+\item \lean{KPB1.kp_one_sided_lower_bound_char2} (\texttt{:400}) and \lean{KPB1.kp_one_sided_bound_ge_sq_char2}
+(\texttt{:442}): for $(2:k)=0$ and every prime power $q$, $r=2q$ forces $d(A,W)=2q^2$ and hence $2q^2\le f(2q)$.
+\item \lean{KPB1.kp_one_sided_lower_bound_any} (\texttt{:458}) and \lean{KPB1.kp_one_sided_bound_quadratic_any}
+(\texttt{:473}): combining both cases, over \emph{every} division ring $k$ and every prime power $q$, there exists
+$q\le r\le 2q$ with $r^2\le 2 f(r)$.
+\item \lean{KPB1.kp_one_sided_not_linear_any} (\texttt{:488}) and \lean{KPB1.kp_one_sided_not_linear_zmod_two}
+(\texttt{:503}): no linear bound $a r + b$ holds in S3 over any division ring $k$, in particular over $\mathbb F_2$
+(\lean{ZMod 2}).
+\end{itemize}
+
+\noindent Thus, in the form of Theorem~A with the first bound $r$, the best second bound lies between order $r^2$ ($r^2$
+for prime powers when $2\ne 0$, and $r^2/2$ for $r=2q$ when $2=0$) and $rK_r=O(r^2\log r)$; closing the logarithmic gap
+remains open.
+
+\section*{4. Formula (3)}
+
+In \cite[\S3]{KP}, for finite $G$ and $A\subseteq V$ with $\dim A/(A\cap gA)\le r$ for every $g\in G$, formula~(3) is
 $A_0=\sum_{|S|>|G|/2}A_S$ with $A_S=\bigcap_{g\in S}gA$, and the Question asks whether a polynomial, or even linear,
 function $c(r)$ bounds both $\dim A/(A_0\cap A)$ and $\dim A_0/(A_0\cap A)$. The example below rules out every bound that
 depends on $r$ only, already for $r=1$.
@@ -264,6 +335,25 @@ $A_0=0$ while $\dim A=2$.
 \emph{Remark.} $V$ itself is invariant, with $d(V,A)=1$ and $d(A,V)=0$. The example concerns only the explicit subspace
 of formula~(3), not the existence of an invariant subspace near $A$. Across these complex examples the second quantity of the
 Question, $\dim A_0/(A_0\cap A)$, is always $0$, and the first equals $n-1$, which is unbounded as $n$ varies.
+
+\section*{5. Abstract modular lattices of finite rank (\texttt{KPLattice/})}
+
+The folder \texttt{KPLattice/} (added in commit \texttt{70a80bc}) formalizes the theorems for an abstract lattice $L$
+with a least element $\bot$ and a rank function $\rho:L\to\mathbb N$ satisfying \lean{KPLattice.IsRankFn}
+($\rho(\bot)=0$, strictly monotone, $+1$ on covers, and $\rho(x\vee y)+\rho(x\wedge y)=\rho(x)+\rho(y)$), from which
+Lean proves modularity (\lean{isModularLattice}, \texttt{FiniteRank.lean:41}) and invariance of $\rho$ under every order
+automorphism (\lean{map_orderIso}, \texttt{:77}). With $d(x,y)=\rho(x)-\rho(x\wedge y)$:
+\begin{itemize}
+\item \texttt{KPLattice/FiniteRank.lean}: \lean{KPLattice.family_one_sided} (\texttt{:124}, S1),
+\lean{KPLattice.single_orbit_one_sided} (\texttt{:161}, S3), \lean{KPLattice.single_orbit_total} (\texttt{:181}, total
+error $\le 2r$ for any group), and \lean{KPLattice.finite_group_total} (\texttt{:199},
+$|G|\,\delta(a,w)\le 2\sum_g d(a,ga)$ for finite $G$).
+\item \texttt{KPLattice/PartBLattice.lean} (bounded lattice): \lean{KPLattice.family_finite_form} (\texttt{:111}, S2$'$
+with bound $rK_r$), \lean{KPLattice.family_finite_form_cubic} (\texttt{:364}, S2 with bound $r^2(r+1)$), and
+\lean{KPLattice.family_canonical} (\texttt{:404}, S4).
+\end{itemize}
+These files are built by CI and print only the three standard axioms; they do not yet have a Mathlib-only target in
+\texttt{Challenge/} or a \texttt{lean4lean} replay log.
 
 \begin{thebibliography}{KP}
 \bibitem[KP]{KP} D.~Kazhdan and A.~Polishchuk, \emph{Almost invariant subspaces and operators}, arXiv:2107.08085

@@ -2,7 +2,9 @@
 
 **Machine-checked proofs of Theorem A of Kazhdan and Polishchuk in its original form, for every group and every dimension,
 with the bound `r (r+1)^(r+1)` replaced by `r^2 (r+1)`, and of the single-orbit case with a linear bound. A
-machine-checked lower bound shows that the one-sided bound cannot be linear: it is at least `r^2` for every prime power `r`.**
+machine-checked lower bound shows that over every division ring (of any characteristic, including `F_2`), the one-sided
+bound cannot be linear: it is at least `r^2` for every prime power `r` when `2 ≠ 0`, and at least `r^2/2` for `r = 2q`
+(`q` a prime power) when `2 = 0`.**
 Published on 25 November 2026 (preprint, not yet peer reviewed). All main theorems below are machine-checked in Lean 4 with Mathlib (CI passing; standard axioms only).
 
 Orchestrated and formally verified by Jack Ryan in collaboration with Claude Opus 5.5, Claude Fable 5.2, GPT-6.2 Astra, and Gemini 4 Neon.
@@ -100,10 +102,31 @@ automorphisms of `F^3`, acting by signed permutations of the coordinates. The pr
 coordinates of every vector of `W` (here `2 ≠ 0` is used), and `GL_3` is transitive on the points, so `W = 0` or `W = V`,
 and `d(V, A) = q + 1 > q`.
 
-The scalars: every division ring with `2 ≠ 0`, so `ℂ` (as in the remark) and every field of characteristic other than 2.
-Characteristic 2 is not covered: there the sign changes are trivial, and for `q = 2` over `F_2` this example gives only
-`3` (exact computation, `REMARKS.md`, B1). So in S1 and S3 the bound `r (r+1)` is optimal up to the factor `(r+1)/r` for
-every prime power `r`.
+The scalars above: every division ring with `2 ≠ 0`, so `ℂ` (as in the remark) and every field of characteristic other than 2.
+So in S1 and S3 the bound `r (r+1)` is optimal up to the factor `(r+1)/r` for every prime power `r` when `2 ≠ 0`.
+
+**Characteristic 2 and characteristic-free refutation (in Lean, added 11 December 2026, commit `9571f956`).**
+When `2 = 0`, coordinate sign changes are trivial, and for `q = 2` over `F_2` the scalar example gives only `3`
+(exact computation, `REMARKS.md`, B1). The file `KPLower/Char2LowerBound.lean` closes characteristic 2 over every
+division ring with `2 = 0` (including `F_2`) by replacing scalar coordinates `K` with two-dimensional stalks `K^2`
+(`V = P → K^2`, `A` = functions vanishing on a line of `PG(2, F_q)`) and replacing sign changes by
+`GL_2(F_2) ≅ S_3 = Perm (Fin 3)` acting through the three nonzero vectors `(1,0)`, `(0,1)`, `(1,1)` of `F_2^2`
+(a group action precisely when `2 = 0`). The finite wreath product `G = (P → Perm (Fin 3)) ⋊ GL_3(F_q)` leaves only
+`0` and `V` invariant; `A` is `2q`-almost-invariant, `d(V, A) = 2(q+1) > 2q`, and `d(A, 0) = 2q^2 = r^2 / 2` for
+`r = 2q`. Combining both cases removes the hypothesis `(2 : K) ≠ 0`:
+
+- `KPB1.kp_one_sided_lower_bound_char2`: for every division ring with `2 = 0` and every prime power `q`, a finite group
+  and finite-dimensional space with `d(A, gA) ≤ 2q` where every invariant `W` with `d(W, A) ≤ 2q` has `d(A, W) = 2q^2`.
+- `KPB1.kp_one_sided_bound_ge_sq_char2`: in characteristic 2, every valid second bound `f` in S3 satisfies `2q^2 ≤ f(2q)`
+  for every prime power `q`.
+- `KPB1.kp_one_sided_lower_bound_any` and `KPB1.kp_one_sided_bound_quadratic_any`: characteristic-free quadratic lower
+  bound (`q ≤ r ≤ 2q` and `r^2 ≤ 2 f(r)`) over every division ring `K`.
+- `KPB1.kp_one_sided_not_linear_any` and `KPB1.kp_one_sided_not_linear_zmod_two`: no linear bound `a r + b` in S3 over
+  any division ring `K` (in particular over `F_2 = ZMod 2`), already for finite groups and finite-dimensional spaces.
+
+`KPLower/Char2LowerBound.lean` is imported by `KPLower.lean`, built by `lake build`, and depends only on the three
+standard axioms (`propext`, `Classical.choice`, `Quot.sound`); it does not yet have a Mathlib-only target in
+`Challenge/StatementB1.lean` or a `lean4lean` replay log.
 
 ### The same theorems for modular lattices of finite rank (in Lean, added 26 November 2026)
 
@@ -169,10 +192,13 @@ The conjecture after Theorem A has two parts.
 
 - *Polynomial.* This part holds, for every group and not only for finite groups, in the exact form of Theorem A: S2 gives
   `r^2 (r+1)`, and S2' gives `r K_r`, which is `O(r^2 log r)` (a paper estimate of `K_r`, see Terms).
-- *Possibly linear.* This part is false in the one-sided form of Theorem A, already for finite groups and one orbit:
-  by B1 (in Lean: `KPB1.kp_one_sided_bound_ge_sq`, `KPB1.kp_one_sided_not_linear`), the second bound must be at
-  least `r^2` for every prime power `r`. S1 shows that `r (r+1)` is enough when `W` can be
-  any invariant subspace. With the form of Theorem A, the second bound lies between `r^2` and `r K_r`.
+- *Possibly linear.* This part is false in the one-sided form of Theorem A, already for finite groups and one orbit,
+  over every division ring of every characteristic: by B1 (in Lean: `KPB1.kp_one_sided_bound_ge_sq` and
+  `KPB1.kp_one_sided_not_linear` for `2 ≠ 0`, plus `KPB1.kp_one_sided_bound_ge_sq_char2`,
+  `KPB1.kp_one_sided_not_linear_any`, and `KPB1.kp_one_sided_not_linear_zmod_two` for characteristic 2 and all division
+  rings), the second bound must be at least `r^2` for every prime power `r` when `2 ≠ 0` and at least `r^2/2` for
+  `r = 2q` (`q` a prime power) when `2 = 0`. S1 shows that `r (r+1)` is enough when `W` can be any invariant subspace.
+  With the form of Theorem A, the second bound lies between order `r^2` and `r K_r`.
 
 For the total error `δ`, linear bounds exist when `W` can be any invariant subspace: `δ < 2r` for one orbit of a finite
 group (statement 1 below) and `δ ≤ 3r` for families (B3). With the form of Theorem A, B4 shows that no linear bound for
@@ -309,9 +335,12 @@ Wagner (1998). If you know an earlier proof, please open an issue, and we will c
 
 ## What is not claimed
 
-- A linear bound for `d(A_x, W)` in the one-sided form of Theorem A. It is false already for finite groups and one orbit (B1,
-  in Lean for division rings with `2 ≠ 0`); in S1 and S3, `r (r + 1)` is optimal up to the factor `(r + 1)/r` for every
-  prime power `r`. For other `r` and for characteristic 2 we have no lower bound of this kind.
+- A linear bound for `d(A_x, W)` in the one-sided form of Theorem A. It is false already for finite groups and one orbit
+  over every division ring (B1, in Lean: `KPB1.kp_one_sided_not_linear` for `2 ≠ 0`, and
+  `KPB1.kp_one_sided_not_linear_any` / `KPB1.kp_one_sided_not_linear_zmod_two` for all characteristics including
+  characteristic 2). In S1 and S3, `r (r + 1)` is optimal up to the factor `(r + 1)/r` for every prime power `r` when
+  `2 ≠ 0`, and up to a factor near 2 for `r = 2q` (`q` a prime power) when `2 = 0`. For values of `r` not of these forms
+  we have no lower bound of this kind.
 - The best constants in all cases. These ranges are known:
   - `d(A_x, W)` with `W` of the form of Theorem A: at least `r^2` for every prime power `r` (B1, in Lean), at most
     `r K_r = O(r^2 log r)`;
@@ -364,13 +393,16 @@ the separate kernel checker that comes with Lean, and the proofs of the full sta
 | `KPLower/Group.lean` | remark B1: the finite group of signed permutations of the points and its linear action |
 | `KPLower/Invariant.lean` | remark B1: with `2 ≠ 0`, a subspace invariant under the sign changes and a transitive group is `0` or `V` |
 | `KPLower/LowerBound.lean` | remark B1: `KPB1.kp_one_sided_lower_bound` |
-| `KPLower/Corollaries.lean` | remark B1: every valid second bound is at least `q^2` for prime powers `q`; no linear bound |
-| `Challenge/StatementB1.lean` | the four statements of remark B1, Mathlib only, without proofs |
-| `Check/AxiomsB1.lean`, `Check/SameStatementB1.lean` | the checks of remark B1 |
+| `KPLower/Corollaries.lean` | remark B1 (`2 ≠ 0`): every valid second bound is at least `q^2` for prime powers `q`; no linear bound |
+| `KPLower/Char2LowerBound.lean` | remark B1 in characteristic 2 (`K^2` stalks with `(P → Perm (Fin 3)) ⋊ GL_3(F_q)`) and characteristic-free refutation of a linear bound (`KPB1.kp_one_sided_not_linear_any`, `KPB1.kp_one_sided_not_linear_zmod_two`) |
+| `Challenge/StatementB1.lean` | the four `2 ≠ 0` statements of remark B1, Mathlib only, without proofs |
+| `Check/AxiomsB1.lean`, `Check/SameStatementB1.lean` | the checks of `Challenge/StatementB1.lean` |
+| `KPLattice/FiniteRank.lean` | abstract lattice with a rank function `IsRankFn ρ` (modular lattices of finite rank): `family_one_sided`, `single_orbit_one_sided`, `single_orbit_total`, `finite_group_total` |
+| `KPLattice/PartBLattice.lean` | bounded lattice with a rank function: `family_finite_form` (`r K_r`), `family_finite_form_cubic` (`r^2 (r + 1)`), `family_canonical` |
 | `FIDELITY.md` | Theorem A against the Lean statements, clause by clause |
 | `REMARKS.md` | the remarks B1 to B5 and their checks (B1 is also in Lean) |
 | `PROOF.md` | the proof of the full statement in prose |
-| `docs/NOTE.pdf`, `docs/NOTE.tex` | the main lemma and the order of the proof with Lean names and lines; the constant `K_r`; the example for formula (3) |
+| `docs/NOTE.pdf`, `docs/NOTE.tex` | the main lemma and the order of the proof with Lean names and lines; the constant `K_r`; remark B1 in all characteristics; formula (3); `KPLattice/` |
 
 ## Licence
 

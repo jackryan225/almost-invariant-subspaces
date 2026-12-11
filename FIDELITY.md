@@ -58,7 +58,7 @@ at least when `G` is finite.
 |---|---|
 | polynomial, in the exact form of Theorem A | **Proved in Lean** for every group: S2 (`r^2 (r+1)`), S2' and S4 (`r K_r`). On paper (not in Lean): `r K_r = O(r^2 log r)`, because `K_r ≤ r (1 + 1/2 + ... + 1/r + 1)`. |
 | polynomial, without the form of `W` | **Proved in Lean**: S1 (`r (r+1)`). |
-| possibly linear, in the one-sided form of Theorem A | **False, proved in Lean** (remark B1; section 7 below): for each prime power `q` there is one orbit of a finite group with `r = q` in which every invariant `W` with `d(W, A_x) ≤ r` has `d(A_x, W) = r^2`. |
+| possibly linear, in the one-sided form of Theorem A | **False over every division ring, proved in Lean** (remark B1; section 7 below): for each prime power `q`, there is one orbit of a finite group with `r = q` and `d(A_x, W) = q^2 = r^2` when `2 ≠ 0` (`KPB1.kp_one_sided_not_linear`), and with `r = 2q` and `d(A_x, W) = 2q^2 = r^2/2` when `2 = 0` (`KPB1.kp_one_sided_not_linear_any`, `KPB1.kp_one_sided_not_linear_zmod_two`), for every invariant `W` with `d(W, A_x) ≤ r`. |
 | linear, for the total error `δ = d(A_x, W) + d(W, A_x)` | Different statement, not in the paper. With any invariant `W`: true for families with `3r` (B3), and `2r` is false for families (B3). With `W` of the form of Theorem A: false, the total error can be at least `c r log r / log log r` (B4). |
 
 ## 3. Lemma 2.1 and Theorem B
@@ -93,9 +93,13 @@ the one-sided single-orbit statement `almost_invariant_one_sided` of `Challenge/
 
 ## 6. What is machine-checked
 
-Machine-checked: S1, S2, S2', S3, S4, the theorems listed in `README.md` under "More Lean theorems", and remark B1
-(section 7). Not machine-checked: everything else in `REMARKS.md` (B2 to B5), and the statements about Lemma 2.1 and Theorem B above. The build and kernel
-records are in `logs/`.
+Machine-checked (standard axioms `propext`, `Classical.choice`, `Quot.sound` only):
+
+- **Core subspace and submodule theorems:** S1, S2, S2', S3, S4, the theorems listed in `README.md` under "More Lean theorems", and the five single-orbit statements of `Challenge/Statement.lean` (checked by `Check/Axioms*.lean`, `Check/SameStatement*.lean`, and replayed in `leanchecker` / `lean4lean`; records in `logs/`).
+- **Remark B1 (`KPLower/`, section 7):** the `2 ≠ 0` quadratic lower bound (`Challenge/StatementB1.lean`, checked by `Check/AxiomsB1.lean`, `Check/SameStatementB1.lean`, `leanchecker`, and `lean4lean`), and the characteristic-2 / characteristic-free quadratic lower bound in `KPLower/Char2LowerBound.lean` (commit `9571f956`; built by `lake build`, standard axioms only, no `Challenge/` target or `lean4lean` log yet).
+- **Abstract finite-rank modular lattices (`KPLattice/`, section 8):** `KPLattice/FiniteRank.lean` (`family_one_sided`, `single_orbit_one_sided`, `single_orbit_total`, `finite_group_total`) and `KPLattice/PartBLattice.lean` (`family_finite_form`, `family_finite_form_cubic`, `family_canonical`), built by CI with standard axioms printed in the files (no `Challenge/` target or `lean4lean` log yet).
+
+Not machine-checked: everything else in `REMARKS.md` (B2 to B5), and the statements about Lemma 2.1 and Theorem B above.
 
 ## 7. Remark B1 against the Lean statements
 
@@ -106,7 +110,7 @@ are `KPB1.*` in `KPLower/`. `Check/SameStatementB1.lean` checks that the types a
 | # | B1 (`REMARKS.md`) | Lean (`KPLower.kp_one_sided_lower_bound`) | Comparison |
 |---|---|---|---|
 | 1 | `q` a prime power | `(q : ℕ) (hq : IsPrimePow q)` | **Same.** |
-| 2 | a complex vector space | any division ring `K` with `(2 : K) ≠ 0`; `V` finite-dimensional | **More general** (contains `ℂ`). Characteristic 2 is not covered. |
+| 2 | a complex vector space | any division ring `K` with `(2 : K) ≠ 0`; `V` finite-dimensional | **More general** (contains `ℂ`). Characteristic 2 is proved separately in `KPLower/Char2LowerBound.lean` (see below). |
 | 3 | a finite group acting linearly | `∃ (G : Type) (_ : Group G) (_ : Finite G) (ρ : G →* (V ≃ₗ[K] V))` | **Same.** |
 | 4 | one orbit with `d(A_x, A_y) ≤ r := q` | `∀ g, Module.rank K (A ⧸ (A.map (ρ g)).submoduleOf A) ≤ q` | **Same** as the hypothesis `hr` of S3 with `r = q` (one orbit: `d(gA, hA) = d(A, g⁻¹hA)`). |
 | 5 | every invariant `W` with `d(W, A_x) ≤ r` | `∀ W, (∀ g, W.map (ρ g) = W) → Module.rank K (W ⧸ A.submoduleOf W) ≤ q → ...` | **Same** as the first two clauses of the conclusion of S3. |
@@ -117,3 +121,38 @@ The consequences: `KPLower.kp_one_sided_bound_ge_sq` takes as hypothesis the sta
 power `q`; `KPLower.kp_one_sided_not_linear` says that no `f r = a r + b` satisfies this hypothesis. Restricting the
 hypothesis to finite groups and finite dimension makes these negative statements stronger. The universes: `V` lies in the
 universe of `K`, and `G : Type`.
+
+### Characteristic 2 and characteristic-free theorems (`KPLower/Char2LowerBound.lean`)
+
+Commit `9571f956` adds `KPLower/Char2LowerBound.lean`, closing the characteristic-2 case by replacing scalar coordinates
+with two-dimensional stalks `K^2` on `P = PG(2, F_q)` and replacing sign changes with the finite wreath product
+`(P → Perm (Fin 3)) ⋊ GL_3(F_q)`, where `Perm (Fin 3) ≅ GL_2(F_2)` acts on `K^2` via the three nonzero vectors of `F_2^2`
+(a group action precisely when `(2 : K) = 0`). Each line gives a `2q`-almost-invariant subspace of dimension `2q^2`, the
+only invariant subspaces are `0` and `V`, and `d(V, A) = 2(q + 1) > 2q`.
+
+| Proved theorem in `KPLower/Char2LowerBound.lean` | Content |
+|---|---|
+| `KPB1.kp_one_sided_lower_bound_char2` | Over every division ring `K` with `(2 : K) = 0` and every prime power `q`, a finite group and finite-dimensional `V` with `d(A, gA) ≤ 2q` where every invariant `W` with `d(W, A) ≤ 2q` has `d(A, W) = 2q^2`. |
+| `KPB1.kp_one_sided_bound_ge_sq_char2` | In characteristic 2, every valid second bound `f` in S3 satisfies `2q^2 ≤ f (2q)` for every prime power `q`. |
+| `KPB1.kp_one_sided_lower_bound_any` | Characteristic-free: over every division ring `K` and every prime power `q`, there are `q ≤ r ≤ 2q` and `r^2 ≤ 2d` witnessing the quadratic one-sided lower bound. |
+| `KPB1.kp_one_sided_bound_quadratic_any` | Over every division ring `K`, every valid second bound `f` in S3 satisfies `r^2 ≤ 2 f r` for some `q ≤ r ≤ 2q` (every prime power `q`). |
+| `KPB1.kp_one_sided_not_linear_any` | No linear bound `a r + b` exists in S3 over any division ring `K`, already for finite groups and finite-dimensional spaces. |
+| `KPB1.kp_one_sided_not_linear_zmod_two` | Specialization of `kp_one_sided_not_linear_any` to `F_2 = ZMod 2`. |
+
+All six theorems depend only on `propext`, `Classical.choice`, and `Quot.sound`. They do not yet have Mathlib-only twins
+in `Challenge/StatementB1.lean`.
+
+## 8. Abstract finite-rank modular lattices (`KPLattice/`)
+
+The folder `KPLattice/` formalizes the theorems for an abstract lattice `L` with a least element and an integer-valued
+rank function `ρ : L → ℕ` satisfying `KPLattice.IsRankFn ρ` (`ρ ⊥ = 0`, strictly monotone, `+1` on covers, and the
+valuation identity `ρ (x ⊔ y) + ρ (x ⊓ y) = ρ x + ρ y`), from which modularity and invariance of `ρ` under every order
+automorphism are proved in Lean.
+
+| File | Proved declarations | Content |
+|---|---|---|
+| `KPLattice/FiniteRank.lean` | `KPLattice.family_one_sided`, `KPLattice.single_orbit_one_sided`, `KPLattice.single_orbit_total`, `KPLattice.finite_group_total` | S1 (`r` and `r (r + 1)`), S3, single-orbit total distance `≤ 2r` for any group, and `|G| δ(a, w) ≤ 2 ∑_g d(a, g a)` for finite groups. |
+| `KPLattice/PartBLattice.lean` | `KPLattice.family_finite_form`, `KPLattice.family_finite_form_cubic`, `KPLattice.family_canonical` | S2' (`r` and `r K_r`), S2 (`r` and `r^2 (r + 1)`), and S4 (canonical invariance under all order automorphisms permuting the members), in a bounded lattice. |
+
+These files are built by CI and print only the three standard axioms (`propext`, `Classical.choice`, `Quot.sound`). They
+do not yet have Mathlib-only statement files in `Challenge/` or `lean4lean` replay logs.

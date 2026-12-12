@@ -5,7 +5,7 @@ with the bound `r (r+1)^(r+1)` replaced by `r^2 (r+1)`, and of the single-orbit 
 machine-checked lower bound shows that over every division ring (of any characteristic, including `F_2`), the one-sided
 bound cannot be linear: it is at least `r^2` for every prime power `r` when `2 ≠ 0`, and at least `r^2/2` for `r = 2q`
 (`q` a prime power) when `2 = 0`.**
-Published on 25 November 2026 (preprint, not yet peer reviewed). All main theorems below are machine-checked in Lean 4 with Mathlib (CI passing; standard axioms only).
+Published on 25 November 2026 (preprint, not yet peer reviewed). Joint paper with Alexander Polishchuk: *Almost Invariant Elements in Modular Lattices and Subspaces*, [arXiv:2612.00906](https://arxiv.org/abs/2612.00906) (1 December 2026). All main theorems below are machine-checked in Lean 4 with Mathlib (CI passing; standard axioms only).
 
 Orchestrated and formally verified by Jack Ryan in collaboration with Claude Opus 5.5, Claude Fable 5.2, GPT-6.2 Astra, and Gemini 4 Neon.
 
